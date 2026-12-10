@@ -125,8 +125,6 @@ do_install() {
 
         if [ -f "$real/js3/css/js3-main.css" ]; then
             layout=js3
-        elif [ "$(basename "$real")" = all ]; then
-            layout=plain
         else
             layout=classic
         fi
