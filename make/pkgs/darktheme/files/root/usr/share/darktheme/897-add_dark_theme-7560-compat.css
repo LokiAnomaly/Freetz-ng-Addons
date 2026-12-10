@@ -1,0 +1,201 @@
+/* 897-AVM-CLASSIC-7560-COMPAT v2 */
+/* FRITZ!OS 7.30: shared classic/legacy page surfaces. */
+html,
+body {
+    background-color: #202a35 !important;
+    color: #e2e8ef;
+}
+
+/* Every captured 7560 page uses this white outer canvas, with several
+   different class combinations (vue-page, new-ui-elements, or no class). */
+html body #contentBox,
+html body main#contentBox,
+html body #contentBox.vue-page,
+html body #contentBox.new-ui-elements {
+    background-color: #202a35 !important;
+    color: #e2e8ef !important;
+}
+
+#contentBox #content,
+#contentBox .mainContent,
+#contentBox > .mainContent {
+    background-color: #292929 !important;
+    color: #e2e8ef;
+}
+
+/* The top-right account menu is a separate, consistently white surface. */
+#userMenu.menuArea {
+    background-color: #26323e !important;
+    color: #e2e8ef !important;
+    border-color: #455768;
+}
+
+#userMenu.menuArea a,
+#userMenu.menuArea span,
+#userMenu.menuArea div {
+    color: #e2e8ef;
+}
+
+#userMenu.menuArea .timer {
+    background-color: rgba(0, 0, 0, 0.18);
+    color: #e2e8ef;
+}
+
+/* The thin footer strip belongs to the right-side user menu, not the
+   left navigation footer. Keep the left navigation palette untouched. */
+#userMenu .menue.foot {
+    background-color: #26323e !important;
+    border-color: #455768;
+}
+
+/* Keep structural wrappers transparent while giving actual information
+   panels the dark surface used by the rest of the theme. */
+#contentBox .mainContent > .page_content,
+#contentBox .mainContent > .formular,
+#contentBox .mainContent > .content,
+#contentBox .mainContent > .section {
+    background-color: transparent;
+    color: #e2e8ef;
+}
+
+#contentBox .mainContent .page_content,
+#contentBox .mainContent .infoBlock,
+#contentBox .mainContent .hint.strong,
+#contentBox .mainContent .table_no_border,
+#contentBox .mainContent .readOnlyField,
+#contentBox .mainContent .borderColorFix {
+    background-color: #26323e;
+    color: #e2e8ef;
+    border-color: #465564;
+}
+
+/* Shared classic page wrappers and information surfaces. */
+#contentBox .infoBlock,
+#contentBox .hint.strong,
+#contentBox .table_no_border,
+#contentBox .readOnlyField,
+#contentBox .borderColorFix {
+    background-color: #26323e;
+    color: #e2e8ef;
+    border-color: #465564;
+}
+
+#contentBox table,
+#contentBox table th,
+#contentBox table td {
+    color: #e2e8ef;
+    border-color: #465564;
+}
+
+#contentBox table.zebra tr:nth-child(odd) td,
+#contentBox table.js_zebra tr:nth-child(odd) td,
+#contentBox table.zebra_reverse tr:nth-child(even) td {
+    background-color: #26323e;
+}
+
+#contentBox table.zebra tr:nth-child(even) td,
+#contentBox table.js_zebra tr:nth-child(even) td,
+#contentBox table.zebra_reverse tr:nth-child(odd) td {
+    background-color: #202a35;
+}
+
+/* Mesh page: captured white/pale info cards and legacy zebra rows. */
+#contentBox .rootinfo,
+#contentBox .rootwlan {
+    background-color: #26323e !important;
+    color: #e2e8ef !important;
+    border-color: #465564;
+}
+
+#contentBox .rootinfo *,
+#contentBox .rootwlan * {
+    color: #e2e8ef;
+}
+
+#contentBox .rootinfoback {
+    background-color: #304b62 !important;
+    color: #e2e8ef;
+}
+
+#contentBox table#uiTable.newzebra {
+    background-color: #292929 !important;
+    color: #e2e8ef;
+}
+
+#contentBox table#uiTable.newzebra tr.thead,
+#contentBox table#uiTable.newzebra tr.thead th,
+#contentBox table#uiTable.newzebra tr.thead td {
+    background-color: #263746 !important;
+    color: #e2e8ef !important;
+}
+
+#contentBox table#uiTable.newzebra tr:not(.thead) {
+    background-color: #202a35 !important;
+    color: #e2e8ef !important;
+}
+
+#contentBox table#uiTable.newzebra tr:not(.thead):nth-child(even) {
+    background-color: #26323e !important;
+}
+
+#contentBox table#uiTable.newzebra tr:not(.thead) td,
+#contentBox table#uiTable.newzebra tr:not(.thead) th {
+    color: #e2e8ef !important;
+    border-color: #465564;
+}
+
+/* Wizards page: the teaser panel is a separate pale block inside #content. */
+#contentBox #uiTeaser {
+    background-color: #26323e !important;
+    color: #e2e8ef !important;
+    border-color: #465564;
+}
+
+#contentBox #uiTeaser * {
+    color: #e2e8ef;
+}
+
+/* Legacy and Vuetify secondary controls captured with light gray fills.
+   Keep primary/blue actions on the theme's existing AVM blue treatment. */
+#contentBox .mainContent button:not(.primary--background):not(.v-btn--primary),
+#contentBox .mainContent input[type="button"],
+#contentBox .mainContent input[type="reset"],
+#contentBox .v-btn:not(.v-btn--primary):not(.primary--background) {
+    background-color: #26323e !important;
+    border-color: #526272;
+    color: #8acfff !important;
+}
+
+#contentBox .v-btn.v-btn--disabled,
+#contentBox .v-btn:disabled,
+#contentBox button:disabled {
+    background-color: #303b46 !important;
+    border-color: #465564 !important;
+    color: #8795a2 !important;
+}
+
+/* Preserve the successful overview header/backplate treatment. */
+#content .row .header .more {
+    background-color: #202a35 !important;
+    color: #8acfff;
+}
+
+#content div.net.list.updatecheck {
+    background-color: #26323e !important;
+    color: #e2e8ef;
+}
+
+#content .item .title .new_software {
+    background-color: #344252 !important;
+    color: #e2e8ef;
+}
+
+/* AVM's original mobile stylesheet paints the document white. */
+@media only screen and (max-width: 63.9375em) {
+    html,
+    body,
+    html body #contentBox {
+        background-color: #202a35 !important;
+        color: #e2e8ef;
+    }
+}

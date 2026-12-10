@@ -1,0 +1,55 @@
+#!/bin/sh
+
+DAEMON=darktheme
+. /etc/init.d/modlibrc
+
+APPLY=/usr/share/darktheme/darktheme-apply
+
+theme_start() {
+    DT_SRC="${DARKTHEME_SRC:-/usr/share/darktheme}" sh "$APPLY" install
+}
+
+theme_stop() {
+    sh "$APPLY" remove
+}
+
+theme_status() {
+    if sh "$APPLY" status 2>/dev/null | grep -q ACTIVE; then
+        echo running
+    else
+        echo stopped
+    fi
+}
+
+case $1 in
+    ""|load)
+        modreg cgi 'darktheme' 'Dark theme'
+        modreg daemon darktheme
+
+        [ "$DARKTHEME_ENABLED" = "yes" ] && theme_start
+        ;;
+    unload)
+        modunreg daemon darktheme
+        modunreg cgi 'darktheme'
+        theme_stop
+        ;;
+    start)
+        theme_start
+        ;;
+    stop)
+        theme_stop
+        ;;
+    restart)
+        theme_stop
+        theme_start
+        ;;
+    status)
+        theme_status
+        ;;
+    *)
+        echo "Usage: $0 [load|unload|start|stop|restart|status]" 1>&2
+        exit 1
+        ;;
+esac
+
+exit 0

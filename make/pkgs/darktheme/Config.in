@@ -1,0 +1,13 @@
+config FREETZ_PACKAGE_DARKTHEME
+	bool "Dark theme (AVM web interface)"
+	default n
+	help
+		Dark theme for the AVM web interface, for the classic FRITZ!OS 7.x
+		interface (e.g. 7560) and the JS3 interface of FRITZ!OS 8.x (e.g. 7590).
+
+		The theme is applied at boot by bind-mounting patched copies of the
+		stock stylesheets over the originals, so no AVM file is modified. It
+		can be switched on and off, and its CSS replaced, from the Freetz web
+		interface (Packages > Dark theme) without rebuilding or reflashing.
+
+		Adds roughly 200 KB (uncompressed) of CSS to the image.

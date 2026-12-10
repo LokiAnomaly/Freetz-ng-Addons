@@ -1,0 +1,169 @@
+#!/bin/sh
+#
+# 897-dark_theme_live.sh -- apply / remove the AVM dark theme on a RUNNING box.
+# No firmware rebuild and no reflash: patched copies of the stylesheets are
+# bind-mounted over the read-only originals. Everything lives in RAM and is
+# gone after a reboot (re-run it from rc.custom to make it permanent).
+#
+# Run ON the FRITZ!Box (telnet/ssh), from the directory holding the theme files:
+#
+#     sh 897-dark_theme_live.sh            # install (or re-install after editing CSS)
+#     sh 897-dark_theme_live.sh status
+#     sh 897-dark_theme_live.sh remove
+#
+# Needed next to this script (same files the build-time installer uses):
+#     897-add_dark_theme.css
+#     897-add_dark_theme-7560-menu.css     } classic UI (e.g. 7560 / FRITZ!OS 7.30)
+#     897-add_dark_theme-7560-compat.css   }
+#     896-fix_js3_dark_theme.sh            -- JS3 UI (e.g. 7590 / 8.51); its CSS
+#                                             block is read straight out of the script
+#
+# Dev loop: edit CSS on the PC -> scp to the box -> sh 897-dark_theme_live.sh
+#           -> Ctrl+F5 in the browser.
+#
+# Environment overrides (mostly for testing):
+#     DT_SRC       directory with the theme files   (default: this script's dir)
+#     DT_WORK      RAM work dir                     (default: /var/tmp/darktheme)
+#     DT_WEBROOTS  space separated web roots        (default: /usr/www/all /usr/www/avm
+#                                                    /usr/www/avme /usr/www/1und1)
+#
+# Requires `mount -o bind` in the box's busybox. Check once with:
+#     mount -o bind /tmp /mnt 2>&1 && umount /mnt
+
+ACTION=${1:-install}
+DT_SRC=${DT_SRC:-$(CDPATH= cd -- "$(dirname -- "$0")" 2>/dev/null && pwd)}
+DT_WORK=${DT_WORK:-/var/tmp/darktheme}
+DT_WEBROOTS=${DT_WEBROOTS:-"/usr/www/all /usr/www/avm /usr/www/avme /usr/www/1und1"}
+LIST="$DT_WORK/mounted.list"
+
+BEGIN_MARKER="/* BEGIN FREETZ-NG JS3 DARK THEME */"
+
+say()  { printf '%s\n' "dark-theme: $*"; }
+die()  { printf '%s\n' "dark-theme: ERROR: $*" >&2; exit 1; }
+
+is_mounted() { grep -Fq " $1 " /proc/mounts 2>/dev/null; }
+
+umount_all() {
+    [ -f "$LIST" ] || return 0
+    while read -r t; do
+        [ -n "$t" ] || continue
+        # stacked mounts are possible if an earlier run was interrupted
+        while is_mounted "$t"; do umount "$t" 2>/dev/null || break; done
+    done < "$LIST"
+    : > "$LIST"
+}
+
+# overlay SRC_FILE with patched copy; $1=original file, $2=patched copy
+overlay() {
+    if ! mount -o bind "$2" "$1" 2>/dev/null; then
+        die "mount -o bind failed for $1 (this busybox may lack bind-mount support)"
+    fi
+    printf '%s\n' "$1" >> "$LIST"
+    say "patched $1"
+}
+
+# Print the CSS block that 896-fix_js3_dark_theme.sh appends (single source of truth).
+js3_block() {
+    sed -n "/^cat >> .*<<'CSS'/,/^CSS\$/p" "$DT_SRC/896-fix_js3_dark_theme.sh" | sed '1d;$d'
+}
+
+# Which stock stylesheet does content.lua load LAST? The theme must be appended
+# to that one so it wins on both layouts (stock 7.30: main.css -> box.css,
+# stock 8.51: box.css -> main.css).
+last_stylesheet() {
+    _lb=$(grep -n 'css/box\.css' "$1/content.lua" | head -n 1 | cut -d: -f1)
+    _lm=$(grep -n 'css/rd/main\.css' "$1/content.lua" | head -n 1 | cut -d: -f1)
+    if [ -n "$_lm" ] && { [ -z "$_lb" ] || [ "$_lm" -gt "$_lb" ]; }; then
+        printf '%s\n' css/rd/main.css
+    else
+        printf '%s\n' css/box.css
+    fi
+}
+
+do_status() {
+    if [ -s "$LIST" ]; then
+        while read -r t; do
+            if is_mounted "$t"; then say "ACTIVE   $t"; else say "stale    $t"; fi
+        done < "$LIST"
+    else
+        say "not installed"
+    fi
+}
+
+do_remove() {
+    umount_all
+    rm -rf "$DT_WORK"
+    say "removed (stock stylesheets are visible again; Ctrl+F5 in the browser)"
+}
+
+do_install() {
+    MAIN="$DT_SRC/897-add_dark_theme.css"
+    MENU="$DT_SRC/897-add_dark_theme-7560-menu.css"
+    COMPAT="$DT_SRC/897-add_dark_theme-7560-compat.css"
+    JS3SH="$DT_SRC/896-fix_js3_dark_theme.sh"
+    [ -f "$MAIN" ] || die "missing $MAIN (set DT_SRC or run from the theme directory)"
+
+    # Undo a previous run first: the originals are only readable while no
+    # overlay is mounted on top of them.
+    mkdir -p "$DT_WORK" || die "cannot create $DT_WORK"
+    umount_all
+    rm -rf "$DT_WORK"/r* 2>/dev/null
+    : > "$LIST"
+
+    n=0; seen=" "; done_any=0
+    for r in $DT_WEBROOTS; do
+        [ -f "$r/content.lua" ] || continue
+        real=$(CDPATH= cd -P -- "$r" 2>/dev/null && pwd -P) || continue
+        case "$seen" in *" $real "*) continue ;; esac     # symlinked brand dirs
+        seen="$seen$real "
+        n=$((n+1)); out="$DT_WORK/r$n"; mkdir -p "$out"
+
+        if grep -Fq 'custom-dark.css' "$real/content.lua"; then
+            say "$real: theme already built into the firmware, skipping"
+            continue
+        fi
+
+        if [ -f "$real/js3/css/js3-main.css" ]; then
+            layout=js3
+        elif [ "$(basename "$real")" = all ]; then
+            layout=plain
+        else
+            layout=classic
+        fi
+
+        target=$(last_stylesheet "$real")
+        [ -f "$real/$target" ] || { say "$real: $target not found, skipping"; continue; }
+
+        # 1) theme CSS appended to the stylesheet content.lua loads last, which is
+        #    the live equivalent of linking /custom-dark.css after both stock sheets.
+        { cat "$real/$target"; printf '\n'; cat "$MAIN"; } > "$out/theme.css" || die "cannot write $out/theme.css"
+        if [ "$layout" = classic ]; then
+            [ -f "$MENU" ] && [ -f "$COMPAT" ] || die "classic UI needs $MENU and $COMPAT"
+            { printf '\n'; cat "$COMPAT"; printf '\n'; cat "$MENU"; } >> "$out/theme.css"
+        fi
+        overlay "$real/$target" "$out/theme.css"
+        say "$real: layout=$layout, theme on $target"
+
+        # 2) JS3 shadow-DOM stylesheet
+        if [ "$layout" = js3 ]; then
+            [ -f "$JS3SH" ] || die "JS3 UI needs $JS3SH"
+            if grep -Fq "$BEGIN_MARKER" "$real/js3/css/js3-main.css"; then
+                say "$real: JS3 dark block already in the firmware, skipping js3-main.css"
+            else
+                { cat "$real/js3/css/js3-main.css"; js3_block; } > "$out/js3-main.css"   # block starts with a blank line
+                overlay "$real/js3/css/js3-main.css" "$out/js3-main.css"
+            fi
+        fi
+        done_any=1
+    done
+
+    [ "$done_any" = 1 ] || die "no web root patched (searched: $DT_WEBROOTS)"
+    say "done. Hard-refresh the browser (Ctrl+F5). Undo with: sh $0 remove"
+}
+
+case "$ACTION" in
+    install|apply) do_install ;;
+    remove|uninstall) do_remove ;;
+    status) do_status ;;
+    *) die "usage: sh $0 [install|remove|status]" ;;
+esac

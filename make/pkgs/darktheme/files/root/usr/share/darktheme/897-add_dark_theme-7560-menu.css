@@ -1,0 +1,212 @@
+
+/* 897-AVM-CLASSIC-7560-MENU v2
+   Derived from the supplied FRITZ!Box 7560 DOM/computed-style scrape.
+   Scope is strictly the left AVM navigation; page content and Freetz WebIF
+   are deliberately untouched. */
+#menuBox {
+    background-color: #202a35 !important;
+    color: #e2e8ef !important;
+}
+
+#menuBox > .logoBox {
+    background-color: #006ec0 !important;
+}
+
+#menuBox #navigationMenu.menuArea {
+    background-color: #26323e !important;
+    color: #e2e8ef !important;
+    border-color: #455768 !important;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, .28) !important;
+}
+
+#menuBox #navigationMenu .menue.head {
+    background-color: transparent !important;
+    color: #e2e8ef !important;
+}
+
+#menuBox #navigationMenu .menu_item {
+    color: #d5dee7 !important;
+    background-color: transparent !important;
+    border-color: transparent !important;
+    text-shadow: none !important;
+    transition: background-color .12s ease, color .12s ease;
+}
+
+/* Top-level categories: override the stock dark-gray text seen in the scrape. */
+#menuBox #navigationMenu > .menue.head > a.menu_item {
+    color: #e2e8ef !important;
+}
+
+#menuBox #navigationMenu .menu_item.with_sub.open,
+#menuBox #navigationMenu .menu_item.with_sub.selected {
+    color: #ffffff !important;
+    background-color: #304b62 !important;
+    font-weight: 700;
+}
+
+#menuBox #navigationMenu .menu_item:hover,
+#menuBox #navigationMenu .menu_item:focus-visible {
+    color: #ffffff !important;
+    background-color: #34485a !important;
+    outline: none;
+}
+
+/* Submenus are a slightly deeper surface, with a clear selected item. */
+#menuBox #navigationMenu .submenu {
+    background-color: #202a35 !important;
+    color: #d5dee7 !important;
+    border-top: 1px solid rgba(226, 232, 239, .07);
+    border-bottom: 1px solid rgba(226, 232, 239, .07);
+}
+
+#menuBox #navigationMenu .submenu > a.menu_item {
+    color: #cbd5df !important;
+    background-color: transparent !important;
+}
+
+#menuBox #navigationMenu .submenu > a.menu_item.selected,
+#menuBox #navigationMenu .submenu > a.menu_item[aria-current="page"] {
+    color: #ffffff !important;
+    background-color: #268edf !important;
+    font-weight: 600;
+}
+
+#menuBox #navigationMenu .submenu > a.menu_item:hover,
+#menuBox #navigationMenu .submenu > a.menu_item:focus-visible {
+    color: #ffffff !important;
+    background-color: #34485a !important;
+}
+
+/* The fixed Wizards strip and bottom links were still using AVM beige/gray. */
+#menuBox #navigationMenu > .menue.foot {
+    background-color: #26323e !important;
+    border-top: 1px solid #455768 !important;
+}
+
+#menuBox #navigationMenu > .menue.foot > a.menu_item {
+    color: #e2e8ef !important;
+}
+
+#menuBox #menuFooter.footer {
+    background-color: #202a35 !important;
+    color: #9eacb9 !important;
+    border-top: 1px solid rgba(226, 232, 239, .10);
+}
+
+#menuBox #menuFooter.footer a {
+    color: #9eacb9 !important;
+    text-decoration: none;
+}
+
+#menuBox #menuFooter.footer a:hover,
+#menuBox #menuFooter.footer a:focus-visible {
+    color: #8acfff !important;
+}
+
+/* ---- Icons -------------------------------------------------------------
+   v2 fix: icons were positioned in px (left:20px; 24px) while AVM indents the
+   menu text in rem (.menu_item.show { padding-left: 2.58rem }). The root
+   font-size changes with window width (>2040px: .79vw) and with browser
+   zoom / minimum font size, so the two drifted apart and overlapped.
+   Everything below now uses the exact stock geometry from css/rd/main.css:
+     icon    left .4rem, 1.65rem wide  -> occupies .4rem .. 2.05rem
+     text    starts at 2.58rem         -> always >= .5rem clear of the icon
+     chevron right .47rem, .95rem wide
+   Stock gray SVGs are reused as masks so they can be recoloured. Only the
+   icons listed here are replaced; any other icon_* item keeps its stock icon. */
+#menuBox #navigationMenu a.menu_item:is(.icon_overview, .icon_inet, .icon_tel, .icon_lan, .icon_wlan, .icon_sh_menu, .icon_diag, .icon_sys, .icon_wizOv, .icon_audio, .icon_edit_plc) {
+    position: relative;
+    background-image: none !important;
+}
+
+#menuBox #navigationMenu a.menu_item.show:is(.icon_overview, .icon_inet, .icon_tel, .icon_lan, .icon_wlan, .icon_sh_menu, .icon_diag, .icon_sys, .icon_wizOv, .icon_audio, .icon_edit_plc)::before {
+    content: "";
+    position: absolute;
+    left: .4rem;
+    top: 50%;
+    width: 1.65rem;
+    height: 1.65rem;
+    transform: translateY(-50%);
+    background-color: #cbd8e4;
+    pointer-events: none;
+    -webkit-mask-position: center;
+    mask-position: center;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-size: contain;
+    mask-size: contain;
+}
+
+#menuBox #navigationMenu a.menu_item.show.selected:is(.icon_overview, .icon_inet, .icon_tel, .icon_lan, .icon_wlan, .icon_sh_menu, .icon_diag, .icon_sys, .icon_wizOv, .icon_audio, .icon_edit_plc)::before,
+#menuBox #navigationMenu a.menu_item.show.open:is(.icon_overview, .icon_inet, .icon_tel, .icon_lan, .icon_wlan, .icon_sh_menu, .icon_diag, .icon_sys, .icon_wizOv, .icon_audio, .icon_edit_plc)::before,
+#menuBox #navigationMenu a.menu_item.show:is(.icon_overview, .icon_inet, .icon_tel, .icon_lan, .icon_wlan, .icon_sh_menu, .icon_diag, .icon_sys, .icon_wizOv, .icon_audio, .icon_edit_plc):hover::before {
+    background-color: #ffffff;
+}
+
+#menuBox #navigationMenu a.menu_item.show.icon_overview::before {
+    -webkit-mask-image: url("/css/rd/icons/ic_house_bigDoor_gray.svg");
+    mask-image: url("/css/rd/icons/ic_house_bigDoor_gray.svg");
+}
+#menuBox #navigationMenu a.menu_item.show.icon_inet::before {
+    -webkit-mask-image: url("/css/rd/icons/ic_globe_gray.svg");
+    mask-image: url("/css/rd/icons/ic_globe_gray.svg");
+}
+#menuBox #navigationMenu a.menu_item.show.icon_tel::before {
+    -webkit-mask-image: url("/css/rd/icons/ic_telephoneReceiver_gray.svg");
+    mask-image: url("/css/rd/icons/ic_telephoneReceiver_gray.svg");
+}
+#menuBox #navigationMenu a.menu_item.show.icon_lan::before {
+    -webkit-mask-image: url("/css/rd/icons/ic_dualMonitor_gray.svg");
+    mask-image: url("/css/rd/icons/ic_dualMonitor_gray.svg");
+}
+#menuBox #navigationMenu a.menu_item.show.icon_wlan::before {
+    -webkit-mask-image: url("/css/rd/icons/ic_main_menu_wlan.svg");
+    mask-image: url("/css/rd/icons/ic_main_menu_wlan.svg");
+}
+#menuBox #navigationMenu a.menu_item.show.icon_sh_menu::before {
+    -webkit-mask-image: url("/css/rd/icons/ic_house_powerSymbol_gray.svg");
+    mask-image: url("/css/rd/icons/ic_house_powerSymbol_gray.svg");
+}
+#menuBox #navigationMenu a.menu_item.show.icon_diag::before {
+    -webkit-mask-image: url("/css/rd/icons/ic_magnifyingGlass_hartbeat_gray.svg");
+    mask-image: url("/css/rd/icons/ic_magnifyingGlass_hartbeat_gray.svg");
+}
+#menuBox #navigationMenu a.menu_item.show.icon_sys::before {
+    -webkit-mask-image: url("/css/rd/icons/ic_dotInCircle_gray.svg");
+    mask-image: url("/css/rd/icons/ic_dotInCircle_gray.svg");
+}
+#menuBox #navigationMenu a.menu_item.show.icon_wizOv::before {
+    -webkit-mask-image: url("/css/rd/icons/ic_wizard_gray.svg");
+    mask-image: url("/css/rd/icons/ic_wizard_gray.svg");
+}
+#menuBox #navigationMenu a.menu_item.show.icon_audio::before {
+    -webkit-mask-image: url("/css/rd/icons/ic_gearWheels_gray.svg");
+    mask-image: url("/css/rd/icons/ic_gearWheels_gray.svg");
+}
+#menuBox #navigationMenu a.menu_item.show.icon_edit_plc::before {
+    -webkit-mask-image: url("/css/rd/icons/ic_house_smallDoor_gray.svg");
+    mask-image: url("/css/rd/icons/ic_house_smallDoor_gray.svg");
+}
+
+/* Expanded-category chevron (stock: background-position right .47rem center,
+   size .95rem). Only drawn for the items whose stock icon we replaced, so
+   those items never end up with two arrows. */
+#menuBox #navigationMenu a.menu_item.show.with_sub.open:is(.icon_overview, .icon_inet, .icon_tel, .icon_lan, .icon_wlan, .icon_sh_menu, .icon_diag, .icon_sys, .icon_wizOv, .icon_audio, .icon_edit_plc)::after {
+    content: "";
+    position: absolute;
+    right: .47rem;
+    top: 50%;
+    width: .95rem;
+    height: .95rem;
+    transform: translateY(-50%);
+    background-color: #aebdca;
+    pointer-events: none;
+    -webkit-mask-position: center;
+    mask-position: center;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-size: contain;
+    mask-size: contain;
+    -webkit-mask-image: url("/css/rd/icons/ic_triangleOpen_up_black.svg");
+    mask-image: url("/css/rd/icons/ic_triangleOpen_up_black.svg");
+}
