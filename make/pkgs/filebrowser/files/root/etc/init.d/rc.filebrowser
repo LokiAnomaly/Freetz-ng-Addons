@@ -1,0 +1,83 @@
+#!/bin/sh
+
+DAEMON=filebrowser
+DAEMON_LONG_NAME="File Browser"
+. /etc/init.d/modlibrc
+
+LOG=/var/log/filebrowser.log
+
+fail() {
+    echo "failed: $1"
+    echo "$1" >> "$LOG"
+    return 1
+}
+
+# empty address = LAN IP of the box, never "all interfaces" by accident
+listen_address() {
+    if [ -n "$FILEBROWSER_ADDRESS" ]; then
+        echo "$FILEBROWSER_ADDRESS"
+    else
+        ifconfig lan 2>/dev/null | sed -n 's/.*inet addr:\([0-9.]*\).*/\1/p' | head -n 1
+    fi
+}
+
+start() {
+    echo -n "Starting ${DAEMON_LONG_NAME} ... "
+    addr=$(listen_address)
+    [ -n "$addr" ] || { fail "no LAN address found, set one on the settings page"; return 1; }
+    [ -x "$FILEBROWSER_BIN" ] || { fail "$FILEBROWSER_BIN is missing or not executable"; return 1; }
+    [ -d "$FILEBROWSER_ROOT" ] || { fail "folder $FILEBROWSER_ROOT does not exist"; return 1; }
+    [ -d "$(dirname "$FILEBROWSER_DB")" ] || { fail "folder for $FILEBROWSER_DB does not exist"; return 1; }
+
+    # output is redirected here because the first-run password is printed to it
+    HOME=/tmp GOMEMLIMIT=48MiB GOGC=50 "$FILEBROWSER_BIN" \
+        --address "$addr" --port "$FILEBROWSER_PORT" \
+        --root "$FILEBROWSER_ROOT" --database "$FILEBROWSER_DB" \
+        --disableExec --disableThumbnails --disablePreviewResize --imageProcessors 1 \
+        < /dev/null >> "$LOG" 2>&1 &
+    echo $! > "$PID_FILE"
+
+    sleep 3
+    if kill -0 "$(cat "$PID_FILE")" 2>/dev/null; then
+        echo 'done.'
+    else
+        rm -f "$PID_FILE"
+        echo "failed, see $LOG"
+        return 1
+    fi
+}
+
+case $1 in
+    ""|load)
+        modreg cgi 'filebrowser' 'File Browser'
+        modreg daemon $DAEMON
+
+        # at boot the USB/NAS storage may not be mounted yet
+        if [ "$FILEBROWSER_ENABLED" = "yes" ]; then
+            ( i=0
+              while [ ! -x "$FILEBROWSER_BIN" ] && [ $i -lt 60 ]; do sleep 5; i=$((i+1)); done
+              modlib_start ) < /dev/null > /dev/null 2>&1 &
+        fi
+        ;;
+    unload)
+        modunreg daemon $DAEMON
+        modunreg cgi 'filebrowser'
+        modlib_stop
+        ;;
+    start)
+        modlib_start
+        ;;
+    stop)
+        modlib_stop
+        ;;
+    restart)
+        modlib_restart
+        ;;
+    status)
+        modlib_status
+        ;;
+    *)
+        echo "Usage: $0 [load|unload|start|stop|restart|status]" 1>&2
+        exit 1
+        ;;
+esac

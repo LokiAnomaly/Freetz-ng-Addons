@@ -1,0 +1,11 @@
+config FREETZ_PACKAGE_FILEBROWSER
+	bool "File Browser (web file manager)"
+	default n
+	help
+		Init script and Freetz web page for File Browser (filebrowser.org).
+
+		Only the wrapper goes into the image. Copy the filebrowser binary
+		(built with build-binary.sh) to USB or NAS storage.
+
+		Note: upstream File Browser was archived on 2026-09-01 and gets no
+		more security fixes. Do not expose it to the internet.
