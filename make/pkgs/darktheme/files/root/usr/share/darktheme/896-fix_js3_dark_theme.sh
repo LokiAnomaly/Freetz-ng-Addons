@@ -466,6 +466,12 @@ cat >> "$CSS" <<'CSS'
     color: var(--fluent-primary-hover);
 }
 
+/* Overview illustrations (globe, box, monitor stack): dim the white SVGs */
+:host img[src*="assets/views/cockpit/"],
+:host img[src*="assets/devices/large/"] {
+    filter: brightness(.75);
+}
+
 /* END FREETZ-NG JS3 DARK THEME */
 CSS
 

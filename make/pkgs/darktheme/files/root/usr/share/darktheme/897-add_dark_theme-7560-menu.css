@@ -4,8 +4,8 @@
    Scope is strictly the left AVM navigation; page content and Freetz WebIF
    are deliberately untouched. */
 #menuBox {
-    background-color: #202a35 !important;
-    color: #e2e8ef !important;
+    background-color: #292929 !important;
+    color: #f3f2f1 !important;
 }
 
 #menuBox > .logoBox {
@@ -13,19 +13,19 @@
 }
 
 #menuBox #navigationMenu.menuArea {
-    background-color: #26323e !important;
-    color: #e2e8ef !important;
-    border-color: #455768 !important;
+    background-color: #2f2f2f !important;
+    color: #f3f2f1 !important;
+    border-color: #515151 !important;
     box-shadow: 0 3px 8px rgba(0, 0, 0, .28) !important;
 }
 
 #menuBox #navigationMenu .menue.head {
     background-color: transparent !important;
-    color: #e2e8ef !important;
+    color: #f3f2f1 !important;
 }
 
 #menuBox #navigationMenu .menu_item {
-    color: #d5dee7 !important;
+    color: #d6d6d6 !important;
     background-color: transparent !important;
     border-color: transparent !important;
     text-shadow: none !important;
@@ -34,33 +34,33 @@
 
 /* Top-level categories: override the stock dark-gray text seen in the scrape. */
 #menuBox #navigationMenu > .menue.head > a.menu_item {
-    color: #e2e8ef !important;
+    color: #f3f2f1 !important;
 }
 
 #menuBox #navigationMenu .menu_item.with_sub.open,
 #menuBox #navigationMenu .menu_item.with_sub.selected {
     color: #ffffff !important;
-    background-color: #304b62 !important;
+    background-color: #3d3d3d !important;
     font-weight: 700;
 }
 
 #menuBox #navigationMenu .menu_item:hover,
 #menuBox #navigationMenu .menu_item:focus-visible {
     color: #ffffff !important;
-    background-color: #34485a !important;
+    background-color: #404040 !important;
     outline: none;
 }
 
 /* Submenus are a slightly deeper surface, with a clear selected item. */
 #menuBox #navigationMenu .submenu {
-    background-color: #202a35 !important;
-    color: #d5dee7 !important;
-    border-top: 1px solid rgba(226, 232, 239, .07);
-    border-bottom: 1px solid rgba(226, 232, 239, .07);
+    background-color: #292929 !important;
+    color: #d6d6d6 !important;
+    border-top: 1px solid rgba(243, 242, 241, .07);
+    border-bottom: 1px solid rgba(243, 242, 241, .07);
 }
 
 #menuBox #navigationMenu .submenu > a.menu_item {
-    color: #cbd5df !important;
+    color: #d2d2d2 !important;
     background-color: transparent !important;
 }
 
@@ -74,33 +74,33 @@
 #menuBox #navigationMenu .submenu > a.menu_item:hover,
 #menuBox #navigationMenu .submenu > a.menu_item:focus-visible {
     color: #ffffff !important;
-    background-color: #34485a !important;
+    background-color: #404040 !important;
 }
 
 /* The fixed Wizards strip and bottom links were still using AVM beige/gray. */
 #menuBox #navigationMenu > .menue.foot {
-    background-color: #26323e !important;
-    border-top: 1px solid #455768 !important;
+    background-color: #2f2f2f !important;
+    border-top: 1px solid #515151 !important;
 }
 
 #menuBox #navigationMenu > .menue.foot > a.menu_item {
-    color: #e2e8ef !important;
+    color: #f3f2f1 !important;
 }
 
 #menuBox #menuFooter.footer {
-    background-color: #202a35 !important;
-    color: #9eacb9 !important;
-    border-top: 1px solid rgba(226, 232, 239, .10);
+    background-color: #292929 !important;
+    color: #a9a9a9 !important;
+    border-top: 1px solid rgba(243, 242, 241, .10);
 }
 
 #menuBox #menuFooter.footer a {
-    color: #9eacb9 !important;
+    color: #a9a9a9 !important;
     text-decoration: none;
 }
 
 #menuBox #menuFooter.footer a:hover,
 #menuBox #menuFooter.footer a:focus-visible {
-    color: #8acfff !important;
+    color: #78b9ff !important;
 }
 
 /* ---- Icons -------------------------------------------------------------
@@ -127,7 +127,7 @@
     width: 1.65rem;
     height: 1.65rem;
     transform: translateY(-50%);
-    background-color: #cbd8e4;
+    background-color: #d2d2d2;
     pointer-events: none;
     -webkit-mask-position: center;
     mask-position: center;
@@ -199,7 +199,7 @@
     width: .95rem;
     height: .95rem;
     transform: translateY(-50%);
-    background-color: #aebdca;
+    background-color: #b3b3b3;
     pointer-events: none;
     -webkit-mask-position: center;
     mask-position: center;

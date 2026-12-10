@@ -2,8 +2,8 @@
 /* FRITZ!OS 7.30: shared classic/legacy page surfaces. */
 html,
 body {
-    background-color: #202a35 !important;
-    color: #e2e8ef;
+    background-color: #292929 !important;
+    color: #f3f2f1;
 }
 
 /* Every captured 7560 page uses this white outer canvas, with several
@@ -12,40 +12,40 @@ html body #contentBox,
 html body main#contentBox,
 html body #contentBox.vue-page,
 html body #contentBox.new-ui-elements {
-    background-color: #202a35 !important;
-    color: #e2e8ef !important;
+    background-color: #292929 !important;
+    color: #f3f2f1 !important;
 }
 
 #contentBox #content,
 #contentBox .mainContent,
 #contentBox > .mainContent {
     background-color: #292929 !important;
-    color: #e2e8ef;
+    color: #f3f2f1;
 }
 
 /* The top-right account menu is a separate, consistently white surface. */
 #userMenu.menuArea {
-    background-color: #26323e !important;
-    color: #e2e8ef !important;
-    border-color: #455768;
+    background-color: #2f2f2f !important;
+    color: #f3f2f1 !important;
+    border-color: #515151;
 }
 
 #userMenu.menuArea a,
 #userMenu.menuArea span,
 #userMenu.menuArea div {
-    color: #e2e8ef;
+    color: #f3f2f1;
 }
 
 #userMenu.menuArea .timer {
     background-color: rgba(0, 0, 0, 0.18);
-    color: #e2e8ef;
+    color: #f3f2f1;
 }
 
 /* The thin footer strip belongs to the right-side user menu, not the
    left navigation footer. Keep the left navigation palette untouched. */
 #userMenu .menue.foot {
-    background-color: #26323e !important;
-    border-color: #455768;
+    background-color: #2f2f2f !important;
+    border-color: #515151;
 }
 
 /* Keep structural wrappers transparent while giving actual information
@@ -55,7 +55,7 @@ html body #contentBox.new-ui-elements {
 #contentBox .mainContent > .content,
 #contentBox .mainContent > .section {
     background-color: transparent;
-    color: #e2e8ef;
+    color: #f3f2f1;
 }
 
 #contentBox .mainContent .page_content,
@@ -64,9 +64,9 @@ html body #contentBox.new-ui-elements {
 #contentBox .mainContent .table_no_border,
 #contentBox .mainContent .readOnlyField,
 #contentBox .mainContent .borderColorFix {
-    background-color: #26323e;
-    color: #e2e8ef;
-    border-color: #465564;
+    background-color: #2f2f2f;
+    color: #f3f2f1;
+    border-color: #4f4f4f;
 }
 
 /* Shared classic page wrappers and information surfaces. */
@@ -75,84 +75,84 @@ html body #contentBox.new-ui-elements {
 #contentBox .table_no_border,
 #contentBox .readOnlyField,
 #contentBox .borderColorFix {
-    background-color: #26323e;
-    color: #e2e8ef;
-    border-color: #465564;
+    background-color: #2f2f2f;
+    color: #f3f2f1;
+    border-color: #4f4f4f;
 }
 
 #contentBox table,
 #contentBox table th,
 #contentBox table td {
-    color: #e2e8ef;
-    border-color: #465564;
+    color: #f3f2f1;
+    border-color: #4f4f4f;
 }
 
 #contentBox table.zebra tr:nth-child(odd) td,
 #contentBox table.js_zebra tr:nth-child(odd) td,
 #contentBox table.zebra_reverse tr:nth-child(even) td {
-    background-color: #26323e;
+    background-color: #2f2f2f;
 }
 
 #contentBox table.zebra tr:nth-child(even) td,
 #contentBox table.js_zebra tr:nth-child(even) td,
 #contentBox table.zebra_reverse tr:nth-child(odd) td {
-    background-color: #202a35;
+    background-color: #292929;
 }
 
 /* Mesh page: captured white/pale info cards and legacy zebra rows. */
 #contentBox .rootinfo,
 #contentBox .rootwlan {
-    background-color: #26323e !important;
-    color: #e2e8ef !important;
-    border-color: #465564;
+    background-color: #2f2f2f !important;
+    color: #f3f2f1 !important;
+    border-color: #4f4f4f;
 }
 
 #contentBox .rootinfo *,
 #contentBox .rootwlan * {
-    color: #e2e8ef;
+    color: #f3f2f1;
 }
 
 #contentBox .rootinfoback {
-    background-color: #304b62 !important;
-    color: #e2e8ef;
+    background-color: #3d3d3d !important;
+    color: #f3f2f1;
 }
 
 #contentBox table#uiTable.newzebra {
     background-color: #292929 !important;
-    color: #e2e8ef;
+    color: #f3f2f1;
 }
 
 #contentBox table#uiTable.newzebra tr.thead,
 #contentBox table#uiTable.newzebra tr.thead th,
 #contentBox table#uiTable.newzebra tr.thead td {
-    background-color: #263746 !important;
-    color: #e2e8ef !important;
+    background-color: #323232 !important;
+    color: #f3f2f1 !important;
 }
 
 #contentBox table#uiTable.newzebra tr:not(.thead) {
-    background-color: #202a35 !important;
-    color: #e2e8ef !important;
+    background-color: #292929 !important;
+    color: #f3f2f1 !important;
 }
 
 #contentBox table#uiTable.newzebra tr:not(.thead):nth-child(even) {
-    background-color: #26323e !important;
+    background-color: #2f2f2f !important;
 }
 
 #contentBox table#uiTable.newzebra tr:not(.thead) td,
 #contentBox table#uiTable.newzebra tr:not(.thead) th {
-    color: #e2e8ef !important;
-    border-color: #465564;
+    color: #f3f2f1 !important;
+    border-color: #4f4f4f;
 }
 
 /* Wizards page: the teaser panel is a separate pale block inside #content. */
 #contentBox #uiTeaser {
-    background-color: #26323e !important;
-    color: #e2e8ef !important;
-    border-color: #465564;
+    background-color: #2f2f2f !important;
+    color: #f3f2f1 !important;
+    border-color: #4f4f4f;
 }
 
 #contentBox #uiTeaser * {
-    color: #e2e8ef;
+    color: #f3f2f1;
 }
 
 /* Legacy and Vuetify secondary controls captured with light gray fills.
@@ -161,33 +161,33 @@ html body #contentBox.new-ui-elements {
 #contentBox .mainContent input[type="button"],
 #contentBox .mainContent input[type="reset"],
 #contentBox .v-btn:not(.v-btn--primary):not(.primary--background) {
-    background-color: #26323e !important;
-    border-color: #526272;
-    color: #8acfff !important;
+    background-color: #2f2f2f !important;
+    border-color: #606060;
+    color: #78b9ff !important;
 }
 
 #contentBox .v-btn.v-btn--disabled,
 #contentBox .v-btn:disabled,
 #contentBox button:disabled {
-    background-color: #303b46 !important;
-    border-color: #465564 !important;
-    color: #8795a2 !important;
+    background-color: #393939 !important;
+    border-color: #4f4f4f !important;
+    color: #939393 !important;
 }
 
 /* Preserve the successful overview header/backplate treatment. */
 #content .row .header .more {
-    background-color: #202a35 !important;
-    color: #8acfff;
+    background-color: #292929 !important;
+    color: #78b9ff;
 }
 
 #content div.net.list.updatecheck {
-    background-color: #26323e !important;
-    color: #e2e8ef;
+    background-color: #2f2f2f !important;
+    color: #f3f2f1;
 }
 
 #content .item .title .new_software {
-    background-color: #344252 !important;
-    color: #e2e8ef;
+    background-color: #3d3d3d !important;
+    color: #f3f2f1;
 }
 
 /* AVM's original mobile stylesheet paints the document white. */
@@ -195,7 +195,7 @@ html body #contentBox.new-ui-elements {
     html,
     body,
     html body #contentBox {
-        background-color: #202a35 !important;
-        color: #e2e8ef;
+        background-color: #292929 !important;
+        color: #f3f2f1;
     }
 }
