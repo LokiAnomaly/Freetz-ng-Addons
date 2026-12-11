@@ -55,8 +55,37 @@ csrf_require_post
 name=$(cgi_param name)
 good_name "$name" || die '400 Bad Request' 'Invalid name.'
 FILE="$DIR/$name"
+MAXEDIT=524288
+
+# request body -> file $1, complete or not at all
+receive() {
+    len=${CONTENT_LENGTH:-0}
+    case $len in *[!0-9]*) die '400 Bad Request' 'No length.' ;; esac
+    if [ "$len" -gt 0 ]; then head -c "$len" > "$1"; else : > "$1"; fi ||
+        die '500 Internal Server Error' 'Write failed (disk full?).'
+    [ "$(wc -c < "$1")" -eq "$len" ] || die '500 Internal Server Error' 'Transfer incomplete.'
+}
 
 case $op in
+    read)
+        real=$(readlink -f "$FILE")
+        [ -n "$real" ] && inside "$real" && [ -f "$real" ] || die '404 Not Found' 'No such file.'
+        [ "$(head -c $((MAXEDIT + 1)) "$real" | wc -c)" -le $MAXEDIT ] || die '413 Payload Too Large' 'Too large for the editor (512 KB), download it instead.'
+        printf 'Content-Type: application/octet-stream\r\nCache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\nX-Fileassistant: 1\r\n\r\n'
+        exec cat "$real"
+        ;;
+    save)
+        # a symlink stays a symlink, its target is written
+        real=$(readlink -f "$FILE")
+        [ -n "$real" ] && inside "$real" && [ -f "$real" ] || die '404 Not Found' 'No such file.'
+        tmp="${real%/*}/.edit.$$"
+        trap 'rm -f "$tmp"' EXIT
+        # cp -p keeps mode and owner
+        cp -p "$real" "$tmp" 2>/dev/null || die '500 Internal Server Error' 'Cannot write here. Firmware folders are read-only.'
+        receive "$tmp"
+        mv -f "$tmp" "$real" || die '500 Internal Server Error' 'Cannot save the file.'
+        ok
+        ;;
     download)
         real=$(readlink -f "$FILE")
         [ -n "$real" ] && inside "$real" && [ -f "$real" ] || die '404 Not Found' 'No such file.'
@@ -68,11 +97,11 @@ case $op in
         ;;
     upload)
         [ -d "$FILE" ] && die '409 Conflict' 'A folder with this name exists.'
-        case $CONTENT_LENGTH in ''|*[!0-9]*) die '400 Bad Request' 'No length.' ;; esac
         tmp="$DIR/.upload.$$"
         trap 'rm -f "$tmp"' EXIT
-        head -c "$CONTENT_LENGTH" > "$tmp" || die '500 Internal Server Error' 'Write failed (disk full or read-only?).'
-        [ "$(wc -c < "$tmp")" -eq "$CONTENT_LENGTH" ] || die '500 Internal Server Error' 'Upload incomplete.'
+        receive "$tmp"
+        # replacing a script must not make it non-executable
+        [ -x "$FILE" ] && chmod +x "$tmp"
         mv -f "$tmp" "$FILE" || die '500 Internal Server Error' 'Cannot save the file.'
         ok
         ;;
