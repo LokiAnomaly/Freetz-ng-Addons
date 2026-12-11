@@ -20,14 +20,15 @@ cat << 'HTML'
 <script>
 (function () {
     var api = '/cgi-bin/fileassistant/api.cgi';
-    var cwd = '', names = [];
+    var cwd = '', names = [], busy = false;   /* cwd = the folder shown on screen */
     function $(id) { return document.getElementById(id); }
-    function url(op, extra) {
-        var u = api + '?op=' + op + '&path=' + encodeURIComponent(cwd || '/');
+    function url(op, extra, path) {
+        var u = api + '?op=' + op + '&path=' + encodeURIComponent((path === undefined ? cwd : path) || '/');
         for (var k in extra) u += '&' + k + '=' + encodeURIComponent(extra[k]);
         return u;
     }
-    function request(method, u, body, done) {
+    function setBusy(on, text) { busy = on; $('msg').textContent = on ? text || 'Loading...' : ''; }
+    function request(method, u, body, done, fail) {
         var x = new XMLHttpRequest();
         x.open(method, u);
         if (method === 'POST') x.setRequestHeader('X-CSRF-Token', document.querySelector('meta[name="csrf-token"]').content);
@@ -40,13 +41,18 @@ cat << 'HTML'
                 alert(x.status === 200 ? 'Session expired, reloading.' : x.responseText);
                 location.reload();
             } else if (x.status !== 200) {
-                alert(x.responseText); load();
+                setBusy(false); alert(x.responseText); fail();
             } else done(x.responseText);
         };
-        x.onerror = function () { alert('Connection failed.'); };
+        x.onerror = function () { setBusy(false); alert('Connection failed.'); };
         x.send(body);
     }
-    function act(op, extra) { request('POST', url(op, extra), null, load); }
+    function act(op, extra) {
+        if (busy) return;
+        setBusy(true, 'Working...');
+        var again = function () { setBusy(false); load(); };
+        request('POST', url(op, extra), null, again, again);
+    }
     function el(tag, text, cls) {
         var e = document.createElement(tag);
         if (text !== undefined) e.textContent = text;
@@ -65,7 +71,7 @@ cat << 'HTML'
         a.href = '#';
         a.onclick = function (e) {
             e.preventDefault();
-            if (f.dir) { cwd += '/' + f.name; load(); return; }
+            if (f.dir) { load(cwd + '/' + f.name); return; }
             var enc = encodeURIComponent(f.name).replace(/[!'()*]/g, function (c) { return '%' + c.charCodeAt(0).toString(16); });
             csrfPost(url('download', {name: f.name}) + '&dl=' + enc);
         };
@@ -89,8 +95,13 @@ cat << 'HTML'
         tr.appendChild(act_);
         return tr;
     }
-    function load() {
-        request('GET', url('list'), null, function (text) {
+    function load(path) {
+        if (busy) return;   /* ignore taps while a folder is still loading */
+        if (path === undefined) path = cwd;
+        setBusy(true);
+        request('GET', url('list', {}, path), null, function (text) {
+            setBusy(false);
+            cwd = path;
             var files = text.split('\n').filter(Boolean).map(function (line) {
                 var c = line.split('\t');
                 return {dir: c[0] === 'd', perms: c[1], size: c[2], date: c[3], name: c[4]};
@@ -101,17 +112,22 @@ cat << 'HTML'
             $('up').disabled = !cwd;
             $('list').textContent = '';
             files.forEach(function (f) { $('list').appendChild(row(f)); });
+        }, function () {
+            /* shown folder is gone: back to the top, once */
+            if (path === cwd && cwd) load('');
         });
     }
-    $('up').onclick = function () { cwd = cwd.replace(/\/[^\/]*$/, ''); load(); };
+    $('up').onclick = function () { load(cwd.replace(/\/[^\/]*$/, '')); };
     $('mkdir').onclick = function () { var n = prompt('Folder name'); if (n) act('mkdir', {name: n}); };
     $('send').onclick = function () {
+        if (busy) return;
         var queue = Array.prototype.slice.call($('file').files);
         (function next() {
             var f = queue.shift();
-            if (!f) { $('file').value = ''; $('msg').textContent = ''; load(); return; }
+            if (!f) { $('file').value = ''; setBusy(false); load(); return; }
             if (names.indexOf(f.name) >= 0 && !confirm('Overwrite ' + f.name + '?')) return next();
-            request('POST', url('upload', {name: f.name}), f, next);
+            setBusy(true, 'Uploading...');
+            request('POST', url('upload', {name: f.name}), f, next, function () { load(); });
         })();
     };
     load();
