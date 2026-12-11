@@ -1,0 +1,1 @@
+[ "$EXTERNAL_FREETZ_PACKAGE_NETDATA" == "y" ] && EXTERNAL_FILES+=" /usr/sbin/netdata /usr/lib/netdata/ /usr/share/netdata/"

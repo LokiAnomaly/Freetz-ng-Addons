@@ -1,0 +1,106 @@
+#!/bin/sh
+
+DAEMON=netdata
+DAEMON_LONG_NAME="Netdata"
+. /etc/init.d/modlibrc
+
+CONF_DIR=/var/mod/etc/netdata
+CONF="$CONF_DIR/netdata.conf"
+DATA_DIR=/var/tmp/netdata
+
+# empty address = LAN IP of the box, the dashboard has no login
+listen_address() {
+    if [ -n "$NETDATA_ADDRESS" ]; then
+        echo "$NETDATA_ADDRESS"
+    else
+        ifconfig lan 2>/dev/null | sed -n 's/.*inet addr:\([0-9.]*\).*/\1/p' | head -n 1
+    fi
+}
+
+# netdata only serves web files owned by the configured user and group,
+# on external storage this is not necessarily root
+web_name() {
+    id=$(ls -lnL /usr/share/netdata/web/index.html 2>/dev/null | awk -v c="$1" '{print $c}')
+    name=$(awk -F: -v i="$id" '$3 == i {print $1; exit}' "$2")
+    echo "${name:-root}"
+}
+
+config() {
+    addr=$(listen_address)
+    [ -n "$addr" ] || return 1
+    mkdir -p "$CONF_DIR" "$DATA_DIR/cache" "$DATA_DIR/lib"
+    # no usage statistics
+    : > "$CONF_DIR/.opt-out-from-anonymous-statistics"
+    extras=${NETDATA_EXTRAS:-no}
+    cat > "$CONF" << CFG
+[global]
+    run as user = root
+    memory mode = ram
+    history = ${NETDATA_HISTORY:-600}
+    update every = ${NETDATA_EVERY:-2}
+    config directory = $CONF_DIR
+    cache directory = $DATA_DIR/cache
+    lib directory = $DATA_DIR/lib
+    log directory = $DATA_DIR
+    debug log = none
+    access log = none
+    error log = $DATA_DIR/error.log
+[web]
+    bind to = $addr:${NETDATA_PORT:-19999}
+    web files owner = $(web_name 3 /etc/passwd)
+    web files group = $(web_name 4 /etc/group)
+    allow connections from = localhost 10.* 192.168.* 172.16.* 172.17.* 172.18.* 172.19.* 172.2?.* 172.30.* 172.31.*
+[plugins]
+    apps = ${NETDATA_APPS:-yes}
+    python.d = $extras
+    charts.d = $extras
+    node.d = $extras
+    fping = $extras
+    ioping = $extras
+    perf = $extras
+    slabinfo = $extras
+    tc = $extras
+    idlejitter = $extras
+    cgroups = $extras
+[health]
+    enabled = ${NETDATA_HEALTH:-no}
+[statsd]
+    enabled = no
+CFG
+}
+
+start() {
+    config || { echo "failed: no LAN address, set one on the settings page"; return 1; }
+    modlib_startdaemon $DAEMON -c "$CONF" -P "$PID_FILE"
+}
+
+case $1 in
+    ""|load)
+        modreg cgi 'netdata' 'Netdata'
+        modreg daemon $DAEMON
+        modlib_start $NETDATA_ENABLED
+        ;;
+    unload)
+        modunreg daemon $DAEMON
+        modunreg cgi 'netdata'
+        modlib_stop
+        ;;
+    start)
+        modlib_start
+        ;;
+    stop)
+        modlib_stop
+        ;;
+    restart)
+        modlib_restart
+        ;;
+    status)
+        modlib_status
+        ;;
+    *)
+        echo "Usage: $0 [load|unload|start|stop|restart|status]" 1>&2
+        exit 1
+        ;;
+esac
+
+exit 0

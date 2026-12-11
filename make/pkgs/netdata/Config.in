@@ -1,0 +1,32 @@
+config FREETZ_PACKAGE_NETDATA
+	bool "Netdata 1.33.1"
+	depends on FREETZ_TARGET_GCC_5_MIN
+	select FREETZ_LIB_libuv
+	select FREETZ_LIB_libuuid
+	select FREETZ_LIB_libz
+	select FREETZ_LIB_libm       if FREETZ_TARGET_UCLIBC_HAS_multiple_libs
+	select FREETZ_LIB_libpthread if FREETZ_TARGET_UCLIBC_HAS_multiple_libs
+	select FREETZ_LIB_librt      if FREETZ_TARGET_UCLIBC_HAS_multiple_libs
+	select FREETZ_LIB_libdl      if FREETZ_TARGET_UCLIBC_HAS_multiple_libs
+	default n
+	help
+		Real-time performance monitoring with a web dashboard.
+
+		This is an old release (1.33.1, the one OpenWrt builds). The dashboard
+		has no login, keep it on the LAN.
+
+		It needs about 10 MB, so mark it as external.
+
+config FREETZ_PACKAGE_NETDATA_FULL
+	bool "Netdata: full install"
+	depends on FREETZ_PACKAGE_NETDATA
+	default n
+	help
+		Keeps the whole dashboard, all stock configuration (including the
+		health alarms) and all plugins which can be built.
+
+		It needs about 40 MB, so only use it together with external.
+
+		The charts.d, tc and python.d plugins additionally need bash (and
+		python) on the box. node.d needs node.js. go.d.plugin is a separate
+		project and not included.
