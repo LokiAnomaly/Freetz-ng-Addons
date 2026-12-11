@@ -17,12 +17,26 @@ listen_address() {
     fi
 }
 
-# netdata only serves web files owned by the configured user and group,
-# on external storage this is not necessarily root
-web_name() {
-    id=$(ls -lnL /usr/share/netdata/web/index.html 2>/dev/null | awk -v c="$1" '{print $c}')
-    name=$(awk -F: -v i="$id" '$3 == i {print $1; exit}' "$2")
-    echo "${name:-root}"
+# netdata only serves regular files owned by the configured user and group.
+# Files on external storage (FAT, exFAT, odd owners, symlinks) often fail
+# that check, so in that case a trimmed copy in RAM is served instead.
+web_dir() {
+    src=/usr/share/netdata/web
+    idx="$src/index.html"
+    own=$(ls -lnL "$idx" 2>/dev/null | awk '{print $3 ":" $4}')
+    if [ "$own" = "0:0" ] && [ -f "$idx" ] && [ ! -L "$idx" ]; then
+        echo "$src"
+        return
+    fi
+    dst="$DATA_DIR/web"
+    if [ ! -f "$dst/index.html" ]; then
+        rm -rf "$dst"
+        mkdir -p "$dst"
+        cp -rL "$src/." "$dst/" 2>/dev/null
+        ( cd "$dst" && rm -rf old demo*html fonts/*.svg fonts/*.ttf fonts/*.woff \
+            images/*.png images/*.gif images/*.ico static/css/*.map static/js/*.map )
+    fi
+    echo "$dst"
 }
 
 config() {
@@ -39,6 +53,8 @@ config() {
     history = ${NETDATA_HISTORY:-600}
     update every = ${NETDATA_EVERY:-2}
     config directory = $CONF_DIR
+    home directory = $DATA_DIR/lib
+    web files directory = $(web_dir)
     cache directory = $DATA_DIR/cache
     lib directory = $DATA_DIR/lib
     log directory = $DATA_DIR
@@ -47,8 +63,8 @@ config() {
     error log = $DATA_DIR/error.log
 [web]
     bind to = $addr:${NETDATA_PORT:-19999}
-    web files owner = $(web_name 3 /etc/passwd)
-    web files group = $(web_name 4 /etc/group)
+    web files owner = root
+    web files group = root
     allow connections from = localhost 10.* 192.168.* 172.16.* 172.17.* 172.18.* 172.19.* 172.2?.* 172.30.* 172.31.*
 [plugins]
     apps = ${NETDATA_APPS:-yes}
