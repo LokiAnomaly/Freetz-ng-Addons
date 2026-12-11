@@ -1,0 +1,8 @@
+config FREETZ_PACKAGE_FILEASSISTANT
+	bool "File assistant (small web file manager)"
+	default n
+	help
+		Small file manager in the Freetz web interface, modelled on
+		luci-app-fileassistant. Shell scripts only, no binary and no daemon.
+
+		List, upload, download, rename, delete, create folders and chmod.

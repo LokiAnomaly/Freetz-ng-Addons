@@ -1,0 +1,9 @@
+#!/bin/sh
+
+case $1 in
+    ""|load)  modreg cgi 'fileassistant' 'File assistant' ;;
+    unload)   modunreg cgi 'fileassistant' ;;
+    *)        echo "Usage: $0 [load|unload]" 1>&2; exit 1 ;;
+esac
+
+exit 0
