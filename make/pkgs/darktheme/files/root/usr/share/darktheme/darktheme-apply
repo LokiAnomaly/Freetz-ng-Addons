@@ -1,24 +1,24 @@
 #!/bin/sh
 #
-# 897-dark_theme_live.sh -- apply / remove the AVM dark theme on a RUNNING box.
+# darktheme-apply -- apply / remove the AVM dark theme on a RUNNING box.
 # No firmware rebuild and no reflash: patched copies of the stylesheets are
 # bind-mounted over the read-only originals. Everything lives in RAM and is
-# gone after a reboot (re-run it from rc.custom to make it permanent).
+# gone after a reboot (rc.darktheme re-applies it at boot if enabled).
 #
 # Run ON the FRITZ!Box (telnet/ssh), from the directory holding the theme files:
 #
-#     sh 897-dark_theme_live.sh            # install (or re-install after editing CSS)
-#     sh 897-dark_theme_live.sh status
-#     sh 897-dark_theme_live.sh remove
+#     sh darktheme-apply            # install (or re-install after editing CSS)
+#     sh darktheme-apply status
+#     sh darktheme-apply remove
 #
-# Needed next to this script (same files the build-time installer uses):
+# Needed next to this script (shipped in the darktheme package):
 #     897-add_dark_theme.css
 #     897-add_dark_theme-7560-menu.css     } classic UI (e.g. 7560 / FRITZ!OS 7.30)
 #     897-add_dark_theme-7560-compat.css   }
 #     896-fix_js3_dark_theme.sh            -- JS3 UI (e.g. 7590 / 8.51); its CSS
 #                                             block is read straight out of the script
 #
-# Dev loop: edit CSS on the PC -> scp to the box -> sh 897-dark_theme_live.sh
+# Dev loop: edit CSS on the PC -> scp to the box -> sh darktheme-apply
 #           -> Ctrl+F5 in the browser.
 #
 # Environment overrides (mostly for testing):
@@ -63,8 +63,14 @@ overlay() {
 }
 
 # Print the CSS block that 896-fix_js3_dark_theme.sh appends (single source of truth).
+# Fails loudly if the heredoc cannot be found or is truncated, instead of
+# silently bind-mounting a js3-main.css without the dark block.
 js3_block() {
-    sed -n "/^cat >> .*<<'CSS'/,/^CSS\$/p" "$DT_SRC/896-fix_js3_dark_theme.sh" | sed '1d;$d'
+    _b=$(sed -n "/^cat >> .*<<'CSS'/,/^CSS\$/p" "$DT_SRC/896-fix_js3_dark_theme.sh" | sed '1d;$d')
+    case "$_b" in
+        *"$BEGIN_MARKER"*"$END_MARKER"*) printf '%s\n' "$_b" ;;
+        *) die "cannot extract JS3 dark block from $DT_SRC/896-fix_js3_dark_theme.sh" ;;
+    esac
 }
 
 # Which stock stylesheet does content.lua load LAST? The theme must be appended
@@ -91,6 +97,10 @@ do_status() {
 }
 
 do_remove() {
+    # Never rm -rf a directory that is not clearly this script's work dir.
+    case "$DT_WORK" in
+        ""|/|/tmp|/var/tmp|/var) die "refusing to remove DT_WORK='$DT_WORK'" ;;
+    esac
     umount_all
     rm -rf "$DT_WORK"
     say "removed (stock stylesheets are visible again; Ctrl+F5 in the browser)"
@@ -105,9 +115,12 @@ do_install() {
 
     # Undo a previous run first: the originals are only readable while no
     # overlay is mounted on top of them.
+    case "$DT_WORK" in
+        ""|/|/tmp|/var/tmp|/var) die "refusing to use DT_WORK='$DT_WORK' (set DT_WORK to a dedicated directory)" ;;
+    esac
     mkdir -p "$DT_WORK" || die "cannot create $DT_WORK"
     umount_all
-    rm -rf "$DT_WORK"/r* 2>/dev/null
+    rm -rf "$DT_WORK"/r[0-9]* 2>/dev/null
     : > "$LIST"
 
     n=0; seen=" "; done_any=0

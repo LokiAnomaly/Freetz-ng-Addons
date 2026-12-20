@@ -1,4 +1,7 @@
 #!/bin/bash
+# Runtime data file for darktheme-apply: only the CSS heredoc below is
+# used (extracted by darktheme-apply). There is no build-time patch any
+# more - do not source/run this as a patches/scripts/ script.
 # Add Fluent 2 style dark-theme overrides (after LazuliKao/luci-theme-fluent)
 # to the JS3 stylesheet.
 # This stylesheet is adopted into the #js3ContentBox Shadow DOM.

@@ -41,7 +41,7 @@ cat << EOF
 <p style="font-size:smaller">
 $(T 'Standard ist /usr/share/darktheme (im Image). Ein Verzeichnis auf USB/NAS erlaubt Anpassungen ohne neues Image; es braucht dieselben Dateien. Nach &Auml;nderungen im Browser Strg+F5 dr&uuml;cken.' 'Default is /usr/share/darktheme (inside the image). A directory on USB/NAS allows CSS tweaks without a new image; it needs the same files. Press Ctrl+F5 in the browser after changes.')
 </p>
-<pre style="font-size:smaller">$(html "$(sh /usr/share/darktheme/darktheme-apply status 2>&1)")</pre>
+<pre style="font-size:smaller">$(html "$(DT_SRC="$DARKTHEME_SRC" sh /usr/share/darktheme/darktheme-apply status 2>&1)")</pre>
 EOF
 
 sec_end

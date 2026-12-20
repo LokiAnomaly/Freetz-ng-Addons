@@ -13,7 +13,8 @@ listen_address() {
     if [ -n "$NETDATA_ADDRESS" ]; then
         echo "$NETDATA_ADDRESS"
     else
-        ifconfig lan 2>/dev/null | sed -n 's/.*inet addr:\([0-9.]*\).*/\1/p' | head -n 1
+        # BusyBox ifconfig prints "inet addr:X", newer builds print "inet X".
+        ifconfig lan 2>/dev/null | sed -n -e 's/.*inet addr:\([0-9.]*\).*/\1/p' -e 's/.*inet \([0-9.]*\).*/\1/p' | head -n 1
     fi
 }
 
